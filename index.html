@@ -3,193 +3,1513 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Калькулятор накоплений</title>
+  <title>Калькулятор накоплений на цель</title>
   <style>
+    /* ===== ПЕРЕМЕННЫЕ И СБРОС СТИЛЕЙ ===== */
     :root {
-      --bg: #121215;
-      --card-bg: #1d1d23;
-      --text: #e2e8f0;
-      --text-muted: #94a3b8;
-      --accent: #10b981;
-      --accent-glow: rgba(16, 185, 129, 0.25);
+      --bg: #0b0f14;
+      --bg-elevated: #121821;
+      --card: #161e29;
+      --card-hover: #1b2533;
       --border: rgba(255, 255, 255, 0.08);
-      --danger: #ef4444;
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text: #eef3f8;
+      --text-muted: #8fa0b5;
+      --accent: #10b981;        /* Изумрудный акцент */
+      --accent-2: #06b6d4;      /* Неоново-бирюзовый акцент */
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --accent-glow: rgba(16, 185, 129, 0.35);
+      --danger: #f43f5e;
+      --danger-soft: rgba(244, 63, 94, 0.14);
+      --warning: #f59e0b;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
     }
-    * { box-sizing: border-box; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+
+    * {
+      box-sizing: border-box;
       margin: 0;
-      padding: 20px;
-      background: var(--bg);
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background:
+        radial-gradient(900px 500px at 10% -10%, rgba(6, 182, 212, 0.12), transparent 60%),
+        radial-gradient(800px 450px at 90% 0%, rgba(16, 185, 129, 0.12), transparent 60%),
+        var(--bg);
       color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
+      font-family: var(--font);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
     }
-    .wrapper { width: 100%; max-width: 460px; }
-    header {
+
+    body {
+      padding: 20px 14px 48px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
       display: flex;
-      justify-content: space-between;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* ===== ШАПКА ===== */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      margin-bottom: 24px;
-    }
-    h1 { margin: 0; font-size: 1.5rem; letter-spacing: -0.5px; }
-    .theme-badge {
-      font-size: 0.75rem;
-      background: rgba(16, 185, 129, 0.15);
-      color: var(--accent);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-weight: 600;
-    }
-    .card {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 24px;
-      margin-bottom: 16px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-    }
-    .main-goal h2 { margin: 0; font-size: 0.85rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em; }
-    .goal-amount { font-size: 2.5rem; font-weight: 700; color: var(--accent); margin: 8px 0; font-variant-numeric: tabular-nums; }
-    .progress-bar {
-      height: 10px;
-      background: rgba(255,255,255,0.06);
-      border-radius: 5px;
-      overflow: hidden;
-      margin: 16px 0;
-    }
-    .progress-fill {
-      height: 100%;
-      background: linear-gradient(90deg, #059669, var(--accent));
-      width: 0%;
-      border-radius: 5px;
-      transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-      box-shadow: 0 0 12px var(--accent-glow);
-    }
-    .progress-stats {
-      display: flex;
       justify-content: space-between;
-      font-size: 0.875rem;
+      gap: 12px;
+      padding: 6px 4px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 20px var(--accent-glow);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-subtitle {
+      font-size: 0.85rem;
       color: var(--text-muted);
     }
-    .progress-stats span { font-weight: 600; color: var(--text); }
-    .form-group { margin-bottom: 16px; }
-    .form-group label { display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 6px; }
-    input {
-      width: 100%;
-      background: #141418;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 14px;
-      color: var(--text);
-      font-size: 1rem;
-      font-family: inherit;
-      outline: none;
-      transition: border-color 0.2s;
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
-    input:focus { border-color: var(--accent); }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .shift-summary { font-size: 0.875rem; color: var(--text-muted); padding: 12px; background: rgba(255,255,255,0.03); border-radius: 10px; border-left: 3px solid var(--accent); }
-    .history-list { list-style: none; padding: 0; margin: 0; max-height: 180px; overflow-y: auto; }
-    .history-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 0.875rem; }
-    .history-item:last-child { border-bottom: none; }
-    .remove-btn { color: var(--danger); background: none; border: none; cursor: pointer; padding: 4px; border-radius: 4px; }
-    .remove-btn:hover { background: rgba(239, 68, 68, 0.1); }
+
+    .save-badge {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .save-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    /* ===== СЕТКА И КАРТОЧКИ ===== */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .col-12 { grid-column: span 12; }
+    .col-7 { grid-column: span 7; }
+    .col-5 { grid-column: span 5; }
+    .col-6 { grid-column: span 6; }
+
+    @media (max-width: 860px) {
+      .col-7, .col-5, .col-6 {
+        grid-column: span 12;
+      }
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.025), rgba(255, 255, 255, 0.008)), var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 650;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* ===== ПОЛЯ ВВОДА ===== */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .form-grid, .form-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input {
+      width: 100%;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 600;
+      padding: 11px 12px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .input.with-suffix {
+      padding-right: 38px;
+    }
+
+    .input:focus {
+      border-color: var(--accent-2);
+      box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.16);
+    }
+
+    .input-suffix {
+      position: absolute;
+      right: 12px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    /* ===== КНОПКИ ===== */
+    .btn {
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 11px 15px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #04130f;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.25);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 10px 24px rgba(6, 182, 212, 0.35);
+      filter: brightness(1.05);
+    }
+
+    .btn-secondary {
+      background: var(--bg-elevated);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: var(--card-hover);
+      border-color: var(--accent);
+    }
+
+    .btn-danger-ghost {
+      background: var(--danger-soft);
+      border-color: rgba(244, 63, 94, 0.25);
+      color: #fda4af;
+      font-size: 0.82rem;
+      padding: 8px 12px;
+    }
+
+    .btn-danger-ghost:hover {
+      background: rgba(244, 63, 94, 0.24);
+      border-color: rgba(244, 63, 94, 0.45);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    /* ===== ПРОГРЕСС-БАР ===== */
+    .goal-hero {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .goal-top-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .goal-top-stats {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stat-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 1.35rem;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+    }
+
+    .stat-value.accent {
+      color: var(--accent);
+    }
+
+    .stat-value.cyan {
+      color: var(--accent-2);
+    }
+
+    .progress-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .progress-meta {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .progress-name {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .progress-percent {
+      font-size: 1.65rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .progress-track {
+      position: relative;
+      width: 100%;
+      height: 26px;
+      background: #0d131b;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      padding: 3px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent) 0%, var(--accent-2) 100%);
+      box-shadow: 0 0 18px var(--accent-glow);
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .progress-fill::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        110deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.28) 45%,
+        transparent 70%
+      );
+      animation: shimmer 2.4s infinite linear;
+    }
+
+    @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    .progress-sub {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* ===== РЕЗУЛЬТАТЫ РАСЧЁТА ПО СМЕНАМ ===== */
+    .shift-summary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .shift-summary {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .shift-pill {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .shift-pill-title {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .shift-pill-val {
+      font-size: 1.2rem;
+      font-weight: 750;
+      color: var(--text);
+    }
+
+    .shift-pill-sub {
+      font-size: 0.76rem;
+      color: var(--accent);
+    }
+
+    .forecast-banner {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(6, 182, 212, 0.1));
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .forecast-date {
+      font-size: 1.1rem;
+      font-weight: 750;
+      color: var(--accent);
+    }
+
+    .forecast-detail {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    /* ===== БЫСТРЫЙ ТРЕКЕР И ИСТОРИЯ ===== */
+    .quick-buttons {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 480px) {
+      .quick-buttons {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .manual-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 520px) {
+      .manual-row {
+        grid-template-columns: 1fr 1fr;
+      }
+      .manual-row .input-wrap {
+        grid-column: span 2;
+      }
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 260px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .history-list::-webkit-scrollbar {
+      width: 6px;
+    }
+    .history-list::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .history-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .history-label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-date {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .history-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .history-amount {
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .history-amount.plus { color: var(--accent); }
+    .history-amount.minus { color: var(--danger); }
+
+    .btn-icon-del {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: all 0.15s ease;
+    }
+
+    .btn-icon-del:hover {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: rgba(244, 63, 94, 0.35);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 20px 10px;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    /* ===== SVG-ГРАФИК ===== */
+    .chart-box {
+      width: 100%;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: 220px;
+      display: block;
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-swatch {
+      width: 12px;
+      height: 4px;
+      border-radius: 999px;
+    }
+
+    /* ===== МОДАЛЬНОЕ ОКНО ПОДТВЕРЖДЕНИЯ ===== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 12, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 400px;
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .modal-text {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* ===== ТОСТ-УВЕДОМЛЕНИЯ ===== */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1c2633;
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 120;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
   </style>
 </head>
 <body>
-<div class="wrapper">
-  <header>
-    <h1>Цель</h1>
-    <span class="theme-badge">Vibecode v1</span>
-  </header>
-  <div class="card main-goal">
-    <h2>Накоплено</h2>
-    <div id="current-display" class="goal-amount">0 ₽</div>
-    <div class="progress-bar">
-      <div id="progress" class="progress-fill"></div>
-    </div>
-    <div class="progress-stats">
-      <span>Цель: <strong id="goal-target">500 000 ₽</strong></span>
-      <span id="percent">0%</span>
-    </div>
-  </div>
-  <div class="card">
+  <div class="container">
+    <!-- ===== ШАПКА ===== -->
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#04130f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v20" />
+            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Калькулятор накоплений</h1>
+          <div class="brand-subtitle">Планирование цели и расчёт по сменам</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="save-badge" title="Все изменения сохраняются в браузере автоматически">
+          <span class="save-dot"></span>
+          <span>Автосохранение</span>
+        </div>
+        <button id="openResetModalBtn" class="btn btn-danger-ghost" type="button">
+          Сбросить данные
+        </button>
+      </div>
+    </header>
+
+    <!-- ===== ГЛАВНАЯ КАРТОЧКА ЦЕЛИ И ПРОГРЕСС-БАР ===== -->
+    <section class="card goal-hero">
+      <div class="card-header" style="margin-bottom: 4px;">
+        <div class="card-title">
+          <span>Карточка цели</span>
+        </div>
+        <span id="statusTag" class="card-tag">В процессе</span>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="goalName">Название цели</label>
+          <input id="goalName" class="input" type="text" placeholder="Например: Новый ноутбук" maxlength="60" />
+        </div>
+        <div class="field">
+          <label for="targetAmount">Целевая сумма</label>
+          <div class="input-wrap">
+            <input id="targetAmount" class="input with-suffix" type="number" min="0" step="100" />
+            <span class="input-suffix">₽</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="savedAmount">Уже накоплено</label>
+          <div class="input-wrap">
+            <input id="savedAmount" class="input with-suffix" type="number" min="0" step="100" />
+            <span class="input-suffix">₽</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <div id="displayGoalName" class="progress-name">Моя цель</div>
+          <div id="displayPercent" class="progress-percent">0%</div>
+        </div>
+
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBarAria">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+
+        <div class="progress-sub">
+          <span id="progressSavedText">Накоплено: 0 ₽</span>
+          <span id="progressRemainText">Осталось: 0 ₽</span>
+        </div>
+      </div>
+
+      <div class="goal-top-stats">
+        <div class="stat-box">
+          <div class="stat-label">Накоплено</div>
+          <div id="statSaved" class="stat-value accent">0 ₽</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Осталось до цели</div>
+          <div id="statRemaining" class="stat-value cyan">0 ₽</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Целевая сумма</div>
+          <div id="statTarget" class="stat-value">0 ₽</div>
+        </div>
+      </div>
+    </section>
+
     <div class="grid">
-      <div class="form-group">
-        <label>Цель, ₽</label>
-        <input type="number" id="goal" value="500000" />
-      </div>
-      <div class="form-group">
-        <label>Старт, ₽</label>
-        <input type="number" id="start" value="0" />
-      </div>
-    </div>
-    <div class="grid">
-      <div class="form-group">
-        <label>Будни (откладка)</label>
-        <input type="number" id="weekday" value="1000" />
-      </div>
-      <div class="form-group">
-        <label>Выходные (откладка)</label>
-        <input type="number" id="weekend" value="2000" />
-      </div>
-    </div>
-    <div class="shift-summary" id="prediction">
-      До цели примерно <strong>--</strong> смен работы.
+      <!-- ===== РАСЧЁТ ПО СМЕНАМ ===== -->
+      <section class="card col-7">
+        <div class="card-header">
+          <div class="card-title">Расчёт по сменам</div>
+          <span id="weeklyIncomeTag" class="card-tag">0 ₽ / нед</span>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="hourlyRate">Ставка в час</label>
+            <div class="input-wrap">
+              <input id="hourlyRate" class="input with-suffix" type="number" min="0" step="10" />
+              <span class="input-suffix">₽</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="weekdayHours">Будняя смена</label>
+            <div class="input-wrap">
+              <input id="weekdayHours" class="input with-suffix" type="number" min="0.5" max="24" step="0.5" />
+              <span class="input-suffix">ч</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="weekendHours">Выходная смена</label>
+            <div class="input-wrap">
+              <input id="weekendHours" class="input with-suffix" type="number" min="0.5" max="24" step="0.5" />
+              <span class="input-suffix">ч</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-grid-2" style="margin-top: 12px;">
+          <div class="field">
+            <label for="weekdayPerWeek">Будних смен в неделю (для прогноза)</label>
+            <div class="input-wrap">
+              <input id="weekdayPerWeek" class="input with-suffix" type="number" min="0" max="5" step="1" />
+              <span class="input-suffix">шт</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="weekendPerWeek">Выходных смен в неделю (для прогноза)</label>
+            <div class="input-wrap">
+              <input id="weekendPerWeek" class="input with-suffix" type="number" min="0" max="2" step="1" />
+              <span class="input-suffix">шт</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="shift-summary">
+          <div class="shift-pill">
+            <span class="shift-pill-title">Только будние смены</span>
+            <span id="needWeekdayOnly" class="shift-pill-val">0 шт</span>
+            <span id="weekdayPayHint" class="shift-pill-sub">по 0 ₽ за смену</span>
+          </div>
+          <div class="shift-pill">
+            <span class="shift-pill-title">Только выходные смены</span>
+            <span id="needWeekendOnly" class="shift-pill-val">0 шт</span>
+            <span id="weekendPayHint" class="shift-pill-sub">по 0 ₽ за смену</span>
+          </div>
+          <div class="shift-pill">
+            <span class="shift-pill-title">Смешанный график</span>
+            <span id="needMixedWeeks" class="shift-pill-val">0 нед</span>
+            <span id="mixedBreakdownHint" class="shift-pill-sub">2 буд. + 2 вых. в нед</span>
+          </div>
+        </div>
+
+        <div class="forecast-banner">
+          <div>
+            <div class="forecast-detail">Прогноз даты достижения цели</div>
+            <div id="forecastDate" class="forecast-date">—</div>
+          </div>
+          <div id="forecastExtra" class="forecast-detail">Укажите ставку и график смен</div>
+        </div>
+      </section>
+
+      <!-- ===== БЫСТРЫЙ ТРЕКЕР ПОПОЛНЕНИЙ / РАСХОДОВ ===== -->
+      <section class="card col-5">
+        <div class="card-header">
+          <div class="card-title">Быстрый трекер</div>
+          <span id="historyCountTag" class="card-tag">0 записей</span>
+        </div>
+
+        <div class="quick-buttons">
+          <button id="addWeekdayShiftBtn" class="btn btn-primary" type="button">
+            + Будняя смена
+          </button>
+          <button id="addWeekendShiftBtn" class="btn btn-secondary" type="button">
+            + Выходная смена
+          </button>
+        </div>
+
+        <div class="manual-row">
+          <div class="input-wrap">
+            <input id="manualAmount" class="input with-suffix" type="number" min="0" step="100" placeholder="Сумма вручную" />
+            <span class="input-suffix">₽</span>
+          </div>
+          <button id="manualAddBtn" class="btn btn-secondary" type="button">+ Внести</button>
+          <button id="manualSubBtn" class="btn btn-danger-ghost" type="button" style="padding: 11px 14px; font-size: 0.9rem;">− Вычесть</button>
+        </div>
+
+        <div id="historyList" class="history-list"></div>
+      </section>
+
+      <!-- ===== SVG-ГРАФИК ДИНАМИКИ НАКОПЛЕНИЙ ===== -->
+      <section class="card col-12">
+        <div class="card-header">
+          <div class="card-title">Динамика накоплений к цели</div>
+          <span class="card-tag">SVG-график</span>
+        </div>
+
+        <div class="chart-box">
+          <svg id="savingsChart" class="chart-svg" viewBox="0 0 800 220" preserveAspectRatio="none" aria-label="График динамики накоплений"></svg>
+          <div class="chart-legend">
+            <div class="legend-item">
+              <span class="legend-swatch" style="background: var(--accent);"></span>
+              <span>Фактические накопления</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-swatch" style="background: var(--accent-2); opacity: 0.85;"></span>
+              <span>Прогноз по графику смен</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-swatch" style="background: var(--warning);"></span>
+              <span>Линия цели</span>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   </div>
-  <div class="card">
-    <div class="form-group">
-      <label>Быстро добавить смену</label>
-      <input type="number" id="new-amount" placeholder="Сколько отложил сегодня..." />
+
+  <!-- ===== МОДАЛЬНОЕ ОКНО СБРОСА ===== -->
+  <div id="resetModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+    <div class="modal">
+      <div id="resetModalTitle" class="modal-title">Сбросить все данные?</div>
+      <div class="modal-text">
+        Это действие удалит текущую цель, настройки смен и всю историю операций из памяти браузера.
+      </div>
+      <div class="modal-actions">
+        <button id="cancelResetBtn" class="btn btn-secondary" type="button">Отмена</button>
+        <button id="confirmResetBtn" class="btn btn-danger" type="button">Да, сбросить</button>
+      </div>
     </div>
-    <ul class="history-list" id="history"></ul>
   </div>
-</div>
-<script>
-  let data = JSON.parse(localStorage.getItem('vibecode_calc')) || { goal: 500000, start: 0, weekday: 1000, weekend: 2000, history: [] };
-  const getEl = id => document.getElementById(id);
-  function render() {
-    getEl('goal').value = data.goal;
-    getEl('start').value = data.start;
-    getEl('weekday').value = data.weekday;
-    getEl('weekend').value = data.weekend;
-    getEl('goal-target').textContent = new Intl.NumberFormat('ru-RU').format(data.goal) + ' ₽';
-    const total = data.history.reduce((a, b) => a + b, 0) + data.start;
-    getEl('current-display').textContent = new Intl.NumberFormat('ru-RU').format(total) + ' ₽';
-    const p = Math.min(Math.round((total / data.goal) * 100), 100);
-    getEl('progress').style.width = p + '%';
-    getEl('percent').textContent = p + '%';
-    const rem = Math.max(data.goal - total, 0);
-    const avgShift = (data.weekday * 5 + data.weekend * 2) / 7;
-    const shifts = Math.ceil(rem / avgShift);
-    getEl('prediction').innerHTML = `До цели примерно <strong>${shifts}</strong> смен работы.`;
-    const h = getEl('history');
-    h.innerHTML = data.history.map((el, idx) => `
-      <li class="history-item">
-        <span>Смена #${idx + 1}: +<strong>${el} ₽</strong></span>
-        <button class="remove-btn" onclick="remove(${idx})">✕</button>
-      </li>
-    `).join('');
-    localStorage.setItem('vibecode_calc', JSON.stringify(data));
-  }
-  ['goal', 'start', 'weekday', 'weekend'].forEach(id => {
-    getEl(id).addEventListener('input', e => {
-      data[id] = Number(e.target.value) || 0;
+
+  <!-- ===== ТОСТ-УВЕДОМЛЕНИЕ ===== -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "savings_goal_calculator_v1";
+
+      const DEFAULT_STATE = {
+        goalName: "Моя цель",
+        targetAmount: 100000,
+        savedAmount: 24000,
+        hourlyRate: 450,
+        weekdayHours: 6,
+        weekendHours: 11,
+        weekdayPerWeek: 2,
+        weekendPerWeek: 2,
+        history: [
+          {
+            id: "seed-1",
+            type: "manual_add",
+            label: "Стартовый взнос",
+            amount: 24000,
+            timestamp: Date.now() - 1000 * 60 * 60 * 24 * 3
+          }
+        ]
+      };
+
+      let state = loadState();
+      let toastTimer = null;
+
+      // ===== DOM-ЭЛЕМЕНТЫ =====
+      const els = {
+        goalName: document.getElementById("goalName"),
+        targetAmount: document.getElementById("targetAmount"),
+        savedAmount: document.getElementById("savedAmount"),
+        hourlyRate: document.getElementById("hourlyRate"),
+        weekdayHours: document.getElementById("weekdayHours"),
+        weekendHours: document.getElementById("weekendHours"),
+        weekdayPerWeek: document.getElementById("weekdayPerWeek"),
+        weekendPerWeek: document.getElementById("weekendPerWeek"),
+        manualAmount: document.getElementById("manualAmount"),
+
+        displayGoalName: document.getElementById("displayGoalName"),
+        displayPercent: document.getElementById("displayPercent"),
+        progressFill: document.getElementById("progressFill"),
+        progressBarAria: document.getElementById("progressBarAria"),
+        progressSavedText: document.getElementById("progressSavedText"),
+        progressRemainText: document.getElementById("progressRemainText"),
+        statusTag: document.getElementById("statusTag"),
+
+        statSaved: document.getElementById("statSaved"),
+        statRemaining: document.getElementById("statRemaining"),
+        statTarget: document.getElementById("statTarget"),
+
+        weeklyIncomeTag: document.getElementById("weeklyIncomeTag"),
+        needWeekdayOnly: document.getElementById("needWeekdayOnly"),
+        needWeekendOnly: document.getElementById("needWeekendOnly"),
+        needMixedWeeks: document.getElementById("needMixedWeeks"),
+        weekdayPayHint: document.getElementById("weekdayPayHint"),
+        weekendPayHint: document.getElementById("weekendPayHint"),
+        mixedBreakdownHint: document.getElementById("mixedBreakdownHint"),
+        forecastDate: document.getElementById("forecastDate"),
+        forecastExtra: document.getElementById("forecastExtra"),
+
+        addWeekdayShiftBtn: document.getElementById("addWeekdayShiftBtn"),
+        addWeekendShiftBtn: document.getElementById("addWeekendShiftBtn"),
+        manualAddBtn: document.getElementById("manualAddBtn"),
+        manualSubBtn: document.getElementById("manualSubBtn"),
+        historyList: document.getElementById("historyList"),
+        historyCountTag: document.getElementById("historyCountTag"),
+        savingsChart: document.getElementById("savingsChart"),
+
+        openResetModalBtn: document.getElementById("openResetModalBtn"),
+        resetModal: document.getElementById("resetModal"),
+        cancelResetBtn: document.getElementById("cancelResetBtn"),
+        confirmResetBtn: document.getElementById("confirmResetBtn"),
+        toast: document.getElementById("toast")
+      };
+
+      // ===== УТИЛИТЫ =====
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredClone(DEFAULT_STATE);
+          const parsed = JSON.parse(raw);
+          return {
+            ...structuredClone(DEFAULT_STATE),
+            ...parsed,
+            history: Array.isArray(parsed.history) ? parsed.history : []
+          };
+        } catch (err) {
+          return structuredClone(DEFAULT_STATE);
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          showToast("Не удалось сохранить в localStorage");
+        }
+      }
+
+      function fmtMoney(val) {
+        const num = Math.round(Number(val) || 0);
+        return num.toLocaleString("ru-RU") + " ₽";
+      }
+
+      function fmtDate(timestamp) {
+        return new Date(timestamp).toLocaleString("ru-RU", {
+          day: "2-digit",
+          month: "short",
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+      }
+
+      function fmtLongDate(dateObj) {
+        return dateObj.toLocaleDateString("ru-RU", {
+          day: "numeric",
+          month: "long",
+          year: "numeric"
+        });
+      }
+
+      function pluralize(n, one, few, many) {
+        const abs = Math.abs(n) % 100;
+        const n1 = abs % 10;
+        if (abs > 10 && abs < 20) return many;
+        if (n1 > 1 && n1 < 5) return few;
+        if (n1 === 1) return one;
+        return many;
+      }
+
+      function showToast(text) {
+        els.toast.textContent = text;
+        els.toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          els.toast.classList.remove("show");
+        }, 2200);
+      }
+
+      function syncInputsFromState() {
+        els.goalName.value = state.goalName;
+        els.targetAmount.value = state.targetAmount;
+        els.savedAmount.value = state.savedAmount;
+        els.hourlyRate.value = state.hourlyRate;
+        els.weekdayHours.value = state.weekdayHours;
+        els.weekendHours.value = state.weekendHours;
+        els.weekdayPerWeek.value = state.weekdayPerWeek;
+        els.weekendPerWeek.value = state.weekendPerWeek;
+      }
+
+      // ===== ДОБАВЛЕНИЕ И УДАЛЕНИЕ ОПЕРАЦИЙ =====
+      function addOperation(amount, label, type) {
+        const cleanAmount = Math.round(Number(amount) || 0);
+        if (cleanAmount === 0) return;
+
+        state.savedAmount = Math.max(0, Math.round(state.savedAmount + cleanAmount));
+        state.history.unshift({
+          id: "op-" + Date.now() + "-" + Math.random().toString(16).slice(2, 6),
+          type,
+          label,
+          amount: cleanAmount,
+          timestamp: Date.now()
+        });
+
+        // Ограничиваем длину истории до 40 последних записей
+        if (state.history.length > 40) {
+          state.history = state.history.slice(0, 40);
+        }
+
+        els.savedAmount.value = state.savedAmount;
+        saveState();
+        render();
+      }
+
+      function deleteOperation(id) {
+        const idx = state.history.findIndex((item) => item.id === id);
+        if (idx === -1) return;
+
+        const removed = state.history[idx];
+        state.history.splice(idx, 1);
+        state.savedAmount = Math.max(0, Math.round(state.savedAmount - removed.amount));
+        els.savedAmount.value = state.savedAmount;
+
+        saveState();
+        render();
+        showToast("Запись удалена");
+      }
+
+      // ===== ОСНОВНОЙ РЕНДЕР =====
+      function render() {
+        const goalName = state.goalName.trim() || "Моя цель";
+        const target = Math.max(0, Number(state.targetAmount) || 0);
+        const saved = Math.max(0, Number(state.savedAmount) || 0);
+        const remaining = Math.max(0, target - saved);
+        const percent = target > 0 ? Math.min(100, (saved / target) * 100) : 0;
+        const percentDisplay = percent >= 100 ? "100%" : percent.toFixed(1).replace(".0", "") + "%";
+
+        // Карточка цели и прогресс-бар
+        els.displayGoalName.textContent = goalName;
+        els.displayPercent.textContent = percentDisplay;
+        els.progressFill.style.width = percent + "%";
+        els.progressBarAria.setAttribute("aria-valuenow", Math.round(percent));
+        els.progressSavedText.textContent = "Накоплено: " + fmtMoney(saved);
+        els.progressRemainText.textContent =
+          remaining === 0 && target > 0 ? "Цель достигнута!" : "Осталось: " + fmtMoney(remaining);
+
+        els.statSaved.textContent = fmtMoney(saved);
+        els.statRemaining.textContent = fmtMoney(remaining);
+        els.statTarget.textContent = fmtMoney(target);
+
+        if (target > 0 && remaining === 0) {
+          els.statusTag.textContent = "Цель закрыта";
+        } else if (percent >= 75) {
+          els.statusTag.textContent = "Финишная прямая";
+        } else {
+          els.statusTag.textContent = "В процессе";
+        }
+
+        // Расчёт по сменам
+        const rate = Math.max(0, Number(state.hourlyRate) || 0);
+        const wdHours = Math.max(0, Number(state.weekdayHours) || 0);
+        const weHours = Math.max(0, Number(state.weekendHours) || 0);
+        const wdPerWeek = Math.max(0, Math.min(5, Math.floor(Number(state.weekdayPerWeek) || 0)));
+        const wePerWeek = Math.max(0, Math.min(2, Math.floor(Number(state.weekendPerWeek) || 0)));
+
+        const weekdayPay = Math.round(rate * wdHours);
+        const weekendPay = Math.round(rate * weHours);
+        const weeklyIncome = wdPerWeek * weekdayPay + wePerWeek * weekendPay;
+
+        els.weeklyIncomeTag.textContent = fmtMoney(weeklyIncome) + " / нед";
+        els.weekdayPayHint.textContent = `по ${fmtMoney(weekdayPay)} (${wdHours} ч)`;
+        els.weekendPayHint.textContent = `по ${fmtMoney(weekendPay)} (${weHours} ч)`;
+        els.mixedBreakdownHint.textContent = `${wdPerWeek} буд. + ${wePerWeek} вых. в нед`;
+
+        els.addWeekdayShiftBtn.textContent = `+ Будняя (${fmtMoney(weekdayPay)})`;
+        els.addWeekendShiftBtn.textContent = `+ Выходная (${fmtMoney(weekendPay)})`;
+
+        if (remaining === 0 && target > 0) {
+          els.needWeekdayOnly.textContent = "0 шт";
+          els.needWeekendOnly.textContent = "0 шт";
+          els.needMixedWeeks.textContent = "0 нед";
+          els.forecastDate.textContent = "Уже достигнута!";
+          els.forecastExtra.textContent = "Поздравляем с выполнением цели";
+        } else {
+          const wdNeeded = weekdayPay > 0 ? Math.ceil(remaining / weekdayPay) : 0;
+          const weNeeded = weekendPay > 0 ? Math.ceil(remaining / weekendPay) : 0;
+
+          els.needWeekdayOnly.textContent = weekdayPay > 0 ? `${wdNeeded} шт` : "—";
+          els.needWeekendOnly.textContent = weekendPay > 0 ? `${weNeeded} шт` : "—";
+
+          if (weeklyIncome > 0) {
+            const weeksExact = remaining / weeklyIncome;
+            const daysNeeded = Math.ceil(weeksExact * 7);
+            const targetDate = new Date();
+            targetDate.setDate(targetDate.getDate() + daysNeeded);
+
+            els.needMixedWeeks.textContent =
+              weeksExact < 1 ? "< 1 нед" : `${weeksExact.toFixed(1).replace(".0", "")} нед`;
+            els.forecastDate.textContent = fmtLongDate(targetDate);
+            els.forecastExtra.textContent = `Через ${daysNeeded} ${pluralize(daysNeeded, "день", "дня", "дней")}`;
+          } else {
+            els.needMixedWeeks.textContent = "—";
+            els.forecastDate.textContent = "—";
+            els.forecastExtra.textContent = "Укажите ставку и количество смен в неделю";
+          }
+        }
+
+        renderHistory();
+        renderChart(target, saved, weeklyIncome);
+      }
+
+      function renderHistory() {
+        els.historyCountTag.textContent =
+          `${state.history.length} ${pluralize(state.history.length, "запись", "записи", "записей")}`;
+
+        if (state.history.length === 0) {
+          els.historyList.innerHTML = `<div class="empty-state">История пуста. Добавьте первую смену или сумму вручную.</div>`;
+          return;
+        }
+
+        els.historyList.innerHTML = state.history
+          .map((item) => {
+            const isPlus = item.amount >= 0;
+            const sign = isPlus ? "+" : "−";
+            return `
+              <div class="history-item">
+                <div class="history-info">
+                  <div class="history-label">${escapeHtml(item.label)}</div>
+                  <div class="history-date">${fmtDate(item.timestamp)}</div>
+                </div>
+                <div class="history-right">
+                  <div class="history-amount ${isPlus ? "plus" : "minus"}">${sign}${fmtMoney(Math.abs(item.amount))}</div>
+                  <button class="btn-icon-del" type="button" data-del-id="${item.id}" title="Удалить запись" aria-label="Удалить запись">×</button>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      // ===== ЧИСТЫЙ SVG-ГРАФИК =====
+      function renderChart(target, saved, weeklyIncome) {
+        const svg = els.savingsChart;
+        const W = 800;
+        const H = 220;
+        const padL = 62;
+        const padR = 24;
+        const padT = 20;
+        const padB = 34;
+        const innerW = W - padL - padR;
+        const innerH = H - padT - padB;
+
+        // Строим фактические точки из истории (от старых к новым)
+        const historyAsc = [...state.history].reverse();
+        const actualPoints = [];
+
+        if (historyAsc.length > 0) {
+          const sumHistory = historyAsc.reduce((acc, it) => acc + it.amount, 0);
+          let running = Math.max(0, saved - sumHistory);
+          actualPoints.push({ val: running, label: "Старт" });
+          historyAsc.forEach((it, idx) => {
+            running = Math.max(0, running + it.amount);
+            actualPoints.push({
+              val: running,
+              label: new Date(it.timestamp).toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit" })
+            });
+          });
+        } else {
+          actualPoints.push({ val: 0, label: "Старт" });
+          actualPoints.push({ val: saved, label: "Сейчас" });
+        }
+
+        // Добавляем прогнозную точку
+        const remaining = Math.max(0, target - saved);
+        let forecastPoints = [];
+        if (remaining > 0 && weeklyIncome > 0) {
+          const steps = 4;
+          const stepVal = remaining / steps;
+          forecastPoints.push({ val: saved, label: "Сейчас" });
+          for (let i = 1; i <= steps; i++) {
+            forecastPoints.push({
+              val: Math.min(target, saved + stepVal * i),
+              label: i === steps ? "Цель" : `+${i}`
+            });
+          }
+        }
+
+        const maxVal = Math.max(
+          target || 1000,
+          saved || 0,
+          ...actualPoints.map((p) => p.val),
+          1000
+        ) * 1.1;
+
+        const totalSegments = Math.max(
+          1,
+          actualPoints.length - 1 + (forecastPoints.length > 1 ? forecastPoints.length - 1 : 0)
+        );
+
+        const xAt = (idx) => padL + (idx / totalSegments) * innerW;
+        const yAt = (val) => padT + innerH - (val / maxVal) * innerH;
+
+        const actualCoords = actualPoints.map((p, i) => ({ x: xAt(i), y: yAt(p.val), val: p.val, label: p.label }));
+        const actualPath = actualCoords.map((c, i) => `${i === 0 ? "M" : "L"} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(" ");
+        const areaPath =
+          actualPath +
+          ` L ${actualCoords[actualCoords.length - 1].x.toFixed(1)} ${(padT + innerH).toFixed(1)}` +
+          ` L ${actualCoords[0].x.toFixed(1)} ${(padT + innerH).toFixed(1)} Z`;
+
+        let forecastPath = "";
+        let forecastCoords = [];
+        if (forecastPoints.length > 1) {
+          const offset = actualPoints.length - 1;
+          forecastCoords = forecastPoints.map((p, i) => ({
+            x: xAt(offset + i),
+            y: yAt(p.val),
+            val: p.val,
+            label: p.label
+          }));
+          forecastPath = forecastCoords.map((c, i) => `${i === 0 ? "M" : "L"} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(" ");
+        }
+
+        const targetY = yAt(target);
+        const gridTicks = [0, 0.25, 0.5, 0.75, 1];
+
+        const gridSvg = gridTicks
+          .map((t) => {
+            const v = maxVal * t;
+            const y = yAt(v);
+            const shortV = v >= 1000 ? Math.round(v / 1000) + "к" : Math.round(v);
+            return `
+              <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
+              <text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="#8fa0b5" font-size="11">${shortV}</text>
+            `;
+          })
+          .join("");
+
+        const dotsSvg = actualCoords
+          .map((c, i) =>
+            i === actualCoords.length - 1
+              ? `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="5" fill="#10b981" stroke="#0b0f14" stroke-width="2" />`
+              : `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3" fill="#10b981" />`
+          )
+          .join("");
+
+        const lastForecast = forecastCoords[forecastCoords.length - 1];
+        const forecastDot = lastForecast
+          ? `<circle cx="${lastForecast.x.toFixed(1)}" cy="${lastForecast.y.toFixed(1)}" r="4.5" fill="#06b6d4" stroke="#0b0f14" stroke-width="2" />`
+          : "";
+
+        svg.innerHTML = `
+          <defs>
+            <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#10b981" stop-opacity="0.32" />
+              <stop offset="100%" stop-color="#10b981" stop-opacity="0.01" />
+            </linearGradient>
+          </defs>
+          ${gridSvg}
+          <line x1="${padL}" y1="${targetY.toFixed(1)}" x2="${W - padR}" y2="${targetY.toFixed(1)}"
+                stroke="#f59e0b" stroke-width="1.6" stroke-dasharray="6 5" opacity="0.85" />
+          <text x="${W - padR}" y="${Math.max(12, targetY - 6).toFixed(1)}" text-anchor="end" fill="#f59e0b" font-size="11" font-weight="600">
+            Цель: ${fmtMoney(target)}
+          </text>
+          <path d="${areaPath}" fill="url(#areaGrad)" />
+          <path d="${actualPath}" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+          ${forecastPath ? `<path d="${forecastPath}" fill="none" stroke="#06b6d4" stroke-width="2.5" stroke-dasharray="7 5" stroke-linecap="round" />` : ""}
+          ${dotsSvg}
+          ${forecastDot}
+          <text x="${padL}" y="${H - 10}" text-anchor="start" fill="#8fa0b5" font-size="11">${actualCoords[0].label}</text>
+          <text x="${actualCoords[actualCoords.length - 1].x.toFixed(1)}" y="${H - 10}" text-anchor="middle" fill="#eef3f8" font-size="11" font-weight="600">
+            Сейчас (${fmtMoney(saved)})
+          </text>
+          ${lastForecast ? `<text x="${W - padR}" y="${H - 10}" text-anchor="end" fill="#06b6d4" font-size="11" font-weight="600">Прогноз</text>` : ""}
+        `;
+      }
+
+      // ===== ОБРАБОТЧИКИ СОБЫТИЙ =====
+      function bindInput(el, key, isText = false) {
+        el.addEventListener("input", () => {
+          state[key] = isText ? el.value : Math.max(0, Number(el.value) || 0);
+          saveState();
+          render();
+        });
+      }
+
+      bindInput(els.goalName, "goalName", true);
+      bindInput(els.targetAmount, "targetAmount");
+      bindInput(els.savedAmount, "savedAmount");
+      bindInput(els.hourlyRate, "hourlyRate");
+      bindInput(els.weekdayHours, "weekdayHours");
+      bindInput(els.weekendHours, "weekendHours");
+      bindInput(els.weekdayPerWeek, "weekdayPerWeek");
+      bindInput(els.weekendPerWeek, "weekendPerWeek");
+
+      els.addWeekdayShiftBtn.addEventListener("click", () => {
+        const pay = Math.round((Number(state.hourlyRate) || 0) * (Number(state.weekdayHours) || 0));
+        if (pay <= 0) {
+          showToast("Укажите ставку и часы будней смены");
+          return;
+        }
+        addOperation(pay, `Будняя смена (${state.weekdayHours} ч)`, "weekday_shift");
+        showToast(`+${fmtMoney(pay)} за буднюю смену`);
+      });
+
+      els.addWeekendShiftBtn.addEventListener("click", () => {
+        const pay = Math.round((Number(state.hourlyRate) || 0) * (Number(state.weekendHours) || 0));
+        if (pay <= 0) {
+          showToast("Укажите ставку и часы выходной смены");
+          return;
+        }
+        addOperation(pay, `Выходная смена (${state.weekendHours} ч)`, "weekend_shift");
+        showToast(`+${fmtMoney(pay)} за выходную смену`);
+      });
+
+      els.manualAddBtn.addEventListener("click", () => {
+        const val = Math.round(Number(els.manualAmount.value) || 0);
+        if (val <= 0) {
+          showToast("Введите сумму больше 0");
+          return;
+        }
+        addOperation(val, "Пополнение вручную", "manual_add");
+        els.manualAmount.value = "";
+        showToast(`Внесено ${fmtMoney(val)}`);
+      });
+
+      els.manualSubBtn.addEventListener("click", () => {
+        const val = Math.round(Number(els.manualAmount.value) || 0);
+        if (val <= 0) {
+          showToast("Введите сумму больше 0");
+          return;
+        }
+        addOperation(-val, "Расход / снятие", "manual_sub");
+        els.manualAmount.value = "";
+        showToast(`Вычтено ${fmtMoney(val)}`);
+      });
+
+      els.historyList.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-del-id]");
+        if (!btn) return;
+        deleteOperation(btn.getAttribute("data-del-id"));
+      });
+
+      // Модальное окно сброса
+      els.openResetModalBtn.addEventListener("click", () => {
+        els.resetModal.classList.add("open");
+      });
+      els.cancelResetBtn.addEventListener("click", () => {
+        els.resetModal.classList.remove("open");
+      });
+      els.resetModal.addEventListener("click", (e) => {
+        if (e.target === els.resetModal) {
+          els.resetModal.classList.remove("open");
+        }
+      });
+      els.confirmResetBtn.addEventListener("click", () => {
+        localStorage.removeItem(STORAGE_KEY);
+        state = structuredClone(DEFAULT_STATE);
+        syncInputsFromState();
+        els.resetModal.classList.remove("open");
+        render();
+        showToast("Данные сброшены");
+      });
+
+      // Инициализация
+      syncInputsFromState();
       render();
-    });
-  });
-  getEl('new-amount').addEventListener('keydown', e => {
-    if (e.key === 'Enter' && e.target.value) {
-      data.history.unshift(Number(e.target.value));
-      e.target.value = '';
-      render();
-    }
-  });
-  window.remove = idx => { data.history.splice(idx, 1); render(); };
-  render();
-</script>
+    })();
+  </script>
 </body>
 </html>
+```
