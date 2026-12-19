@@ -3,95 +3,193 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Калькулятор</title>
+  <title>Калькулятор накоплений</title>
   <style>
+    :root {
+      --bg: #121215;
+      --card-bg: #1d1d23;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --accent: #10b981;
+      --accent-glow: rgba(16, 185, 129, 0.25);
+      --border: rgba(255, 255, 255, 0.08);
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
     body {
-      font-family: system-ui, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
       display: flex;
       justify-content: center;
+    }
+    .wrapper { width: 100%; max-width: 460px; }
+    header {
+      display: flex;
+      justify-content: space-between;
       align-items: center;
-      min-height: 100vh;
-      margin: 0;
-      background: #121212;
-      color: #fff;
+      margin-bottom: 24px;
     }
-    .calc {
-      background: #1e1e1e;
-      padding: 20px;
+    h1 { margin: 0; font-size: 1.5rem; letter-spacing: -0.5px; }
+    .theme-badge {
+      font-size: 0.75rem;
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--accent);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
       border-radius: 16px;
-      width: 300px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      padding: 24px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
     }
-    #display {
+    .main-goal h2 { margin: 0; font-size: 0.85rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em; }
+    .goal-amount { font-size: 2.5rem; font-weight: 700; color: var(--accent); margin: 8px 0; font-variant-numeric: tabular-nums; }
+    .progress-bar {
+      height: 10px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 5px;
+      overflow: hidden;
+      margin: 16px 0;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #059669, var(--accent));
+      width: 0%;
+      border-radius: 5px;
+      transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+    .progress-stats {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+    .progress-stats span { font-weight: 600; color: var(--text); }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 6px; }
+    input {
       width: 100%;
-      box-sizing: border-box;
-      font-size: 2rem;
-      text-align: right;
-      padding: 12px;
-      margin-bottom: 12px;
-      border: none;
-      border-radius: 8px;
-      background: #2b2b2b;
-      color: #fff;
-    }
-    .buttons {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-    }
-    button {
-      font-size: 1.25rem;
-      padding: 16px;
-      border: none;
+      background: #141418;
+      border: 1px solid var(--border);
       border-radius: 10px;
-      background: #333;
-      color: #fff;
-      cursor: pointer;
+      padding: 12px 14px;
+      color: var(--text);
+      font-size: 1rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
     }
-    button:hover { background: #444; }
-    .op { background: #ff9500; }
-    .op:hover { background: #ffa733; }
-    .eq { background: #34c759; grid-column: span 2; }
-    .eq:hover { background: #4ad96e; }
-    .clear { background: #ff3b30; grid-column: span 2; }
+    input:focus { border-color: var(--accent); }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .shift-summary { font-size: 0.875rem; color: var(--text-muted); padding: 12px; background: rgba(255,255,255,0.03); border-radius: 10px; border-left: 3px solid var(--accent); }
+    .history-list { list-style: none; padding: 0; margin: 0; max-height: 180px; overflow-y: auto; }
+    .history-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 0.875rem; }
+    .history-item:last-child { border-bottom: none; }
+    .remove-btn { color: var(--danger); background: none; border: none; cursor: pointer; padding: 4px; border-radius: 4px; }
+    .remove-btn:hover { background: rgba(239, 68, 68, 0.1); }
   </style>
 </head>
 <body>
-  <div class="calc">
-    <input id="display" type="text" readonly value="0" />
-    <div class="buttons">
-      <button class="clear" onclick="clearDisplay()">C</button>
-      <button onclick="append('/')" class="op">÷</button>
-      <button onclick="append('*')" class="op">×</button>
-      <button onclick="append('7')">7</button>
-      <button onclick="append('8')">8</button>
-      <button onclick="append('9')">9</button>
-      <button onclick="append('-')" class="op">−</button>
-      <button onclick="append('4')">4</button>
-      <button onclick="append('5')">5</button>
-      <button onclick="append('6')">6</button>
-      <button onclick="append('+')" class="op">+</button>
-      <button onclick="append('1')">1</button>
-      <button onclick="append('2')">2</button>
-      <button onclick="append('3')">3</button>
-      <button onclick="append('.')">.</button>
-      <button onclick="append('0')">0</button>
-      <button class="eq" onclick="calculate()">=</button>
+<div class="wrapper">
+  <header>
+    <h1>Цель</h1>
+    <span class="theme-badge">Vibecode v1</span>
+  </header>
+  <div class="card main-goal">
+    <h2>Накоплено</h2>
+    <div id="current-display" class="goal-amount">0 ₽</div>
+    <div class="progress-bar">
+      <div id="progress" class="progress-fill"></div>
+    </div>
+    <div class="progress-stats">
+      <span>Цель: <strong id="goal-target">500 000 ₽</strong></span>
+      <span id="percent">0%</span>
     </div>
   </div>
-  <script>
-    const display = document.getElementById('display');
-    function append(val) {
-      display.value = display.value === '0' && val !== '.' ? val : display.value + val;
+  <div class="card">
+    <div class="grid">
+      <div class="form-group">
+        <label>Цель, ₽</label>
+        <input type="number" id="goal" value="500000" />
+      </div>
+      <div class="form-group">
+        <label>Старт, ₽</label>
+        <input type="number" id="start" value="0" />
+      </div>
+    </div>
+    <div class="grid">
+      <div class="form-group">
+        <label>Будни (откладка)</label>
+        <input type="number" id="weekday" value="1000" />
+      </div>
+      <div class="form-group">
+        <label>Выходные (откладка)</label>
+        <input type="number" id="weekend" value="2000" />
+      </div>
+    </div>
+    <div class="shift-summary" id="prediction">
+      До цели примерно <strong>--</strong> смен работы.
+    </div>
+  </div>
+  <div class="card">
+    <div class="form-group">
+      <label>Быстро добавить смену</label>
+      <input type="number" id="new-amount" placeholder="Сколько отложил сегодня..." />
+    </div>
+    <ul class="history-list" id="history"></ul>
+  </div>
+</div>
+<script>
+  let data = JSON.parse(localStorage.getItem('vibecode_calc')) || { goal: 500000, start: 0, weekday: 1000, weekend: 2000, history: [] };
+  const getEl = id => document.getElementById(id);
+  function render() {
+    getEl('goal').value = data.goal;
+    getEl('start').value = data.start;
+    getEl('weekday').value = data.weekday;
+    getEl('weekend').value = data.weekend;
+    getEl('goal-target').textContent = new Intl.NumberFormat('ru-RU').format(data.goal) + ' ₽';
+    const total = data.history.reduce((a, b) => a + b, 0) + data.start;
+    getEl('current-display').textContent = new Intl.NumberFormat('ru-RU').format(total) + ' ₽';
+    const p = Math.min(Math.round((total / data.goal) * 100), 100);
+    getEl('progress').style.width = p + '%';
+    getEl('percent').textContent = p + '%';
+    const rem = Math.max(data.goal - total, 0);
+    const avgShift = (data.weekday * 5 + data.weekend * 2) / 7;
+    const shifts = Math.ceil(rem / avgShift);
+    getEl('prediction').innerHTML = `До цели примерно <strong>${shifts}</strong> смен работы.`;
+    const h = getEl('history');
+    h.innerHTML = data.history.map((el, idx) => `
+      <li class="history-item">
+        <span>Смена #${idx + 1}: +<strong>${el} ₽</strong></span>
+        <button class="remove-btn" onclick="remove(${idx})">✕</button>
+      </li>
+    `).join('');
+    localStorage.setItem('vibecode_calc', JSON.stringify(data));
+  }
+  ['goal', 'start', 'weekday', 'weekend'].forEach(id => {
+    getEl(id).addEventListener('input', e => {
+      data[id] = Number(e.target.value) || 0;
+      render();
+    });
+  });
+  getEl('new-amount').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.target.value) {
+      data.history.unshift(Number(e.target.value));
+      e.target.value = '';
+      render();
     }
-    function clearDisplay() { display.value = '0'; }
-    function calculate() {
-      try {
-        display.value = Function('"use strict";return (' + display.value + ')')();
-      } catch {
-        display.value = 'Ошибка';
-      }
-    }
-  </script>
+  });
+  window.remove = idx => { data.history.splice(idx, 1); render(); };
+  render();
+</script>
 </body>
 </html>
